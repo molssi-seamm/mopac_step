@@ -2,6 +2,13 @@
 History
 =======
 
+2026.12.22 -- TCP_NODELAY for the MDI engine
+    * The MOPAC MDI engine sets TCP_NODELAY on its connection to SEAMM. MDI writes each
+      message as a header and then a body, so on Linux every command and its reply
+      waited ~82 ms for delayed acknowledgements, far longer than a MOPAC energy of a
+      small molecule; with seamm-mdi 2026.12.22 setting it on the driver's end, a
+      round trip takes 0.04 ms. SEAMM_MDI_NODELAY=0 turns it off.
+
 2026.11.26 -- Bugfix: the MDI engine ignored SEAMM's conda wrapper
     * The MOPAC MDI engine was launched with the conda named in mopac.ini, while
       SEAMM's local executor prefers CONDA_EXE. On clusters CONDA_EXE is SEAMM's

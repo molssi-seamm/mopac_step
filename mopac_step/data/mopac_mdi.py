@@ -456,6 +456,52 @@ def parse_args():
     return p.parse_args()
 
 
+def tcp_nodelay():
+    """Set TCP_NODELAY on this process's connected TCP sockets: the engine's
+    connection to the SEAMM driver.
+
+    MDI writes each message as a header and then a body, and sets no TCP_NODELAY,
+    so the body waits until the header is acknowledged, which the driver delays by
+    up to ~40 ms (Nagle's algorithm and delayed ACKs): on Linux a command and its
+    reply cost ~82 ms (ARC Owl, 2026-12-21). The driver (seamm_mdi) sets it on its
+    end; this sets it on the engine's. Kept self-contained, since engines may run in
+    environments without seamm_mdi. Off if SEAMM_MDI_NODELAY is 0, no, false or
+    off. Returns the number of sockets set.
+    """
+    import socket
+    import stat
+
+    value = os.environ.get("SEAMM_MDI_NODELAY", "1").strip().lower()
+    if value in ("0", "no", "false", "off"):
+        return 0
+    fd_dir = "/proc/self/fd" if os.path.isdir("/proc/self/fd") else "/dev/fd"
+    try:
+        fds = [int(name) for name in os.listdir(fd_dir) if name.isdigit()]
+    except OSError:
+        return 0
+    n = 0
+    for fd in fds:
+        try:
+            if not stat.S_ISSOCK(os.fstat(fd).st_mode):
+                continue
+            s = socket.socket(fileno=fd)
+        except OSError:
+            continue
+        try:
+            if (
+                s.family in (socket.AF_INET, socket.AF_INET6)
+                and s.type == socket.SOCK_STREAM
+            ):
+                s.getpeername()  # connected sockets only
+                s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                n += 1
+        except OSError:
+            pass
+        finally:
+            s.detach()  # leave the descriptor open
+    return n
+
+
 def main():
     args = parse_args()
 
@@ -499,6 +545,8 @@ def main():
     # ----------------------------------------------------------------
     mdi.MDI_Init(args.mdi)
     comm = mdi.MDI_Accept_Communicator()
+    n = tcp_nodelay()
+    logger.debug(f"TCP_NODELAY on {n} socket(s)")
 
     mdi.MDI_Register_node("@DEFAULT")
     for _cmd in [
