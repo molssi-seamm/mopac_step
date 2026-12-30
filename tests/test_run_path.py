@@ -18,6 +18,7 @@ molecule, so no structure step is needed.
 import configparser
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -92,6 +93,18 @@ SPEC = textwrap.dedent("""\
         - Energy
     """)
 
+# The Lewis structure, and a MOPAC step with two calculations
+SPEC_2 = textwrap.dedent("""\
+    title: MOPAC run-path test
+    steps:
+    - Water: {}
+    - Lewis Structure: {}
+    - MOPAC:
+        steps:
+        - Energy
+        - Energy: {hamiltonian: PM7}
+    """)
+
 # Copies the recorded output beside the input, as MOPAC writes it; fails, as
 # MOPAC would, if the input is missing or empty.
 FAKE_MOPAC = textwrap.dedent("""\
@@ -133,7 +146,7 @@ def real_mopac():
     return None
 
 
-def run_water(tmp_path, code, expect_ok=True):
+def run_water(tmp_path, code, expect_ok=True, spec=SPEC):
     """Build and run the flowchart with ``code`` as MOPAC; return the job dir
     (and, with ``expect_ok=False``, the output of the run, which must fail)."""
     site = tmp_path / "site"
@@ -154,7 +167,7 @@ def run_water(tmp_path, code, expect_ok=True):
     home.mkdir()
     job = tmp_path / "job"
     job.mkdir()
-    (job / "spec.yaml").write_text(SPEC)
+    (job / "spec.yaml").write_text(spec)
 
     env = {
         k: v
@@ -199,6 +212,12 @@ def check_job(job, enthalpy):
     value = float(lines[-1].split("|")[2])
     assert value == pytest.approx(enthalpy, abs=0.1)
     assert "Dipole Moment" in out
+    # The version that did the calculation is reported and cited
+    aux = (job / "2" / "mopac.aux").read_text()
+    version = re.search(r"MOPAC_VERSION=\s*(\S+)", aux).group(1)
+    assert f"used MOPAC version {version}." in out
+    assert f"MOPAC, version {version};" in out
+    assert "10.21105/joss.08025" in out
 
 
 def test_run_path_with_a_fake_mopac(tmp_path):
@@ -211,6 +230,19 @@ def test_run_path_with_a_fake_mopac(tmp_path):
 @pytest.mark.skipif(real_mopac() is None, reason="MOPAC is not installed")
 def test_run_path_with_the_real_mopac(tmp_path):
     check_job(run_water(tmp_path, real_mopac()), enthalpy=-55.03)
+
+
+@pytest.mark.skipif(real_mopac() is None, reason="MOPAC is not installed")
+def test_lewis_and_two_calculations_with_the_real_mopac(tmp_path):
+    job = run_water(tmp_path, real_mopac(), spec=SPEC_2)
+    keywords = (job / "2" / "mopac.dat").read_text().splitlines()[0].split()
+    assert "LEWIS" in keywords and "LARGE" in keywords
+    out = (job / "job.out").read_text()
+    assert "Number of sigma bonds: 2" in out
+    assert "The calculation used MOPAC version" in out
+    assert "The calculations used MOPAC version" in out
+    # Only when there is more than one calculation
+    assert "MOPAC took a total of" in out
 
 
 def test_run_path_mopac_error_fails_the_step(tmp_path):

@@ -2,8 +2,11 @@
 
 """Setup and run MOPAC"""
 
+import calendar
+from datetime import datetime
 import logging
 import re
+import string
 
 import seamm
 import seamm_util.printing as printing
@@ -40,6 +43,59 @@ class MOPACBase(seamm.Node):
     def git_revision(self):
         """The git version of this module."""
         return mopac_step.__git_revision__
+
+    def cite_mopac(self, version=None):
+        """Add the citations for MOPAC itself.
+
+        MOPAC asks for its release paper (J. Open Source Softw. 2026) to be cited. The
+        program is cited too, with the version that did the calculation.
+
+        Parameters
+        ----------
+        version : str, optional
+            MOPAC_VERSION from the .aux file, e.g. "23.3.0", or "MOPAC2016.20.191M" for
+            the versions before MOPAC was open source, which are cited as they were.
+        """
+        version = "" if version is None else str(version).strip()
+        if version.startswith("MOPAC") and "." in version:
+            # like MOPAC2016.20.191M
+            release, build = version.split(".", maxsplit=1)
+            try:
+                t = datetime.strptime(build[0:-1], "%y.%j")
+            except ValueError:
+                pass
+            else:
+                template = string.Template(self._bibliography["Stewart_2016"])
+                self.references.cite(
+                    raw=template.substitute(
+                        month=calendar.month_abbr[t.month].lower(),
+                        version=build,
+                        year=t.year,
+                        release=release,
+                    ),
+                    alias="mopac",
+                    module="mopac_step",
+                    level=1,
+                    note="The principle MOPAC citation.",
+                )
+                return
+
+        self.references.cite(
+            raw=self._bibliography["Moussa_2026"],
+            alias="mopac",
+            module="mopac_step",
+            level=1,
+            note="The principle MOPAC citation.",
+        )
+        if version != "":
+            template = string.Template(self._bibliography["MOPAC_software"])
+            self.references.cite(
+                raw=template.substitute(version=version),
+                alias=f"mopac-{version}",
+                module="mopac_step",
+                level=1,
+                note="The version of MOPAC used.",
+            )
 
     def create_parser(self):
         """Setup the command-line / config file parser"""

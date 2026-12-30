@@ -112,6 +112,21 @@ MOPAC's model chemistries declare this, so steps that use the stress, such as th
 step's periodic levels, convert it correctly.
 
 
+The version of MOPAC
+====================
+
+The output of the MOPAC and Lewis Structure steps gives the version of MOPAC that did the
+calculation, and the references cite that version. The version can also be saved with
+the results, as *MOPAC_VERSION*.
+
+SEAMM installs MOPAC 23.3.0 or later. It corrects a number of energies and gradients, so
+its results differ from those of earlier versions: the most for periodic systems with
+hydrogen bonds or, with PM7 and PM6-ORG, long-range electrostatics, and usually by little
+for molecules. Do not mix energies from 23.3 and earlier versions in one comparison. The
+`release notes <https://github.com/openmopac/mopac/releases/tag/v23.3.0>`_ list the
+changes.
+
+
 Bonds from the Lewis structure
 ==============================
 
