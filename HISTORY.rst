@@ -2,6 +2,17 @@
 History
 =======
 
+2026.12.30 -- Bugfix: the MDI engine's version of MOPAC, and pint 0.26
+    * Steps that drive MOPAC over MDI, such as LAMMPS, started its engine with a Python
+      found beforehand by the name of the conda environment. On a cluster that unpacks
+      its conda environments on the node, this could be the Python of an older
+      environment of the same name on the shared file system, with its own version of
+      MOPAC. The engine now runs with the Python of the environment it is started in.
+      MOPAC run directly, by the MOPAC step, was not affected.
+    * The conda environment that SEAMM installs for MOPAC now needs pint before 0.26. In an
+      environment newly made since that version, the MDI engine failed as it started,
+      with "RecursionError: maximum recursion depth exceeded".
+
 2026.12.29 -- MOPAC 23.3.0
     * The conda environment that SEAMM installs for MOPAC now needs MOPAC 23.3.0 or later.
       Some results differ from earlier versions, mainly for periodic systems, and also
