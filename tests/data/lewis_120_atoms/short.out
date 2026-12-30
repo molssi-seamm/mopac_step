@@ -1,0 +1,126 @@
+ *******************************************************************************
+ **                                                                           **
+ **                              MOPAC v23.3.0                                **
+ **                                                                           **
+ *******************************************************************************
+ ** MOPAC's Digital Object Identifier: https://doi.org/10.5281/zenodo.6511958 **
+ **                                                                           **
+ ** Please cite the open-source release paper for use of this MOPAC version:  **
+ ** J. E. Moussa and J. J. P. Stewart (2026)                                  **
+ ** MOPAC: An open-source semiempirical molecular orbital program             **
+ ** J. Open Source Softw., 11(119), 8025, https://doi.org/10.21105/joss.08025 **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+ *******************************************************************************
+ *  CALCULATION DONE: (MAX THREADS = 2)              Tue Dec 29 19:54:55 2026  *
+ *  GEO-OK     - OVERRIDE INTERATOMIC DISTANCE AND OTHER SAFETY CHECKS
+ *  LEWIS      - PRINT OUT LEWIS STRUCTURE, THEN STOP
+ *
+ *
+ *
+ *                 CHARGE ON SYSTEM = 0
+ *
+ *
+ *
+ *  LET        - OVERRIDE SOME SAFETY CHECKS
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY 7200.0 SECONDS REQUESTED
+ *  AUX        - OUTPUT AUXILIARY INFORMATION
+ *  OUTPUT     - REDUCED OUTPUT: THE SYSTEM HAS MORE THAN 100 ATOMS
+ *               (USE LARGE FOR FULL OUTPUT, OUTPUT=n TO CHANGE THE LIMIT,
+ *                OR OUTPUT(letters) TO CHOOSE WHAT IS PRINTED)
+ *******************************************************************************
+LEWIS LET GEO-OK AUX(MOS=10,XP,XS,PRECISION=3) CHARGE=0
+ t
+
+
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ https://link.springer.com/article/10.1007/s00894-012-1667-x
+
+           Empirical Formula: C35 H60 N12 O13  =   120 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C1  
+
+                                        Lewis Structure
+
+     LMO  Atom  Atom         LMO  Atom  Atom         LMO  Atom  Atom         LMO  Atom  Atom    
+       1     1     2          44    22    82          87    43    44         130    19           
+       2     1    61          45    22    83          88    43    45         131    19           
+       3     1    62          46    22    84          89    45    46         132    20           
+       4     2     3          47    23    24          90    45   105         133    24           
+       5     2    63          48    23    25          91    46    47         134    24           
+       6     2    64          49    25    26          92    46    48         135    25           
+       7     3     4          50    25    85          93    46   106         136    29           
+       8     3     5          51    26    27          94    47   107         137    29           
+       9     5     6          52    26    28          95    47   108         138    30           
+      10     5    65          53    26    86          96    47   109         139    34           
+      11     6     7          54    27    87          97    48    49         140    34           
+      12     6     8          55    27    88          98    48    50         141    35           
+      13     6    66          56    27    89          99    50    51         142    39           
+      14     7    67          57    28    29         100    50   110         143    39           
+      15     7    68          58    28    30         101    51    52         144    40           
+      16     7    69          59    30    31         102    51    53         145    44           
+      17     8     9          60    30    90         103    51   111         146    44           
+      18     8    10          61    31    32         104    52   112         147    45           
+      19    10    11          62    31    33         105    52   113         148    49           
+      20    10    70          63    31    91         106    52   114         149    49           
+      21    11    12          64    32    92         107    53    54         150    50           
+      22    11    13          65    32    93         108    53    55         151    54           
+      23    11    71          66    32    94         109    55    56         152    54           
+      24    12    72          67    33    34         110    55   115         153    55           
+      25    12    73          68    33    35         111    56    57         154    59           
+      26    12    74          69    35    36         112    56    58         155    59           
+      27    13    14          70    35    95         113    56   116         156    60           
+      28    13    15          71    36    37         114    57   117         157    60           
+      29    15    16          72    36    38         115    57   118         158     3     4     
+      30    15    75          73    36    96         116    57   119         159     8     9     
+      31    16    17          74    37    97         117    58    59         160    13    14     
+      32    16    18          75    37    98         118    58    60         161    18    19     
+      33    16    76          76    37    99         119    60   120         162    23    24     
+      34    17    77          77    38    39         120     1               163    28    29     
+      35    17    78          78    38    40         121     4               164    33    34     
+      36    17    79          79    40    41         122     4               165    38    39     
+      37    18    19          80    40   100         123     5               166    43    44     
+      38    18    20          81    41    42         124     9               167    48    49     
+      39    20    21          82    41    43         125     9               168    53    54     
+      40    20    80          83    41   101         126    10               169    58    59     
+      41    21    22          84    42   102         127    14                                   
+      42    21    23          85    42   103         128    14                                   
+      43    21    81          86    42   104         129    15                                   
+
+          Type          Number of Lewis structural elements identified
+
+         SIGMA BONDS      119
+         LONE PAIRS        38
+         PI BONDS          12
+
+ Number of filled levels from atoms and charge:   169
+ Number of filled levels from Lewis structure:    169
+
+          NO CHARGES FOUND.
+
+          COMPUTED CHARGE ON SYSTEM: +0, THIS IS THE SAME AS THE CHARGE DEFINED IN THE DATA-SET.
+
+          RUN STOPPED BECAUSE KEYWORD LEWIS WAS USED.
+
+ ******************************************************************************
+ *                                                                            *
+ *     Error and normal termination messages reported in this calculation     *
+ *                                                                            *
+ * RUN STOPPED BECAUSE KEYWORD LEWIS WAS USED.                                *
+ * JOB ENDED NORMALLY                                                         *
+ *                                                                            *
+ ******************************************************************************
+
+
+
+ TOTAL JOB TIME:             0.01 SECONDS
+
+ == MOPAC DONE ==

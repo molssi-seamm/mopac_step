@@ -2,15 +2,12 @@
 
 """Setup and run MOPAC for the Lewis structure"""
 
-import calendar
 import configparser
-import datetime
 import json  # noqa: F401
 import logging
 from pathlib import Path
 import pprint
 import os
-import string
 import textwrap
 
 import numpy as np
@@ -194,7 +191,9 @@ class LewisStructure(mopac_step.MOPACBase):
 
         text = ""
         lines = []
-        lines.append(" ".join(["LEWIS", "LET", "GEO-OK"] + extra_keywords))
+        # LARGE because MOPAC 23.3 leaves out the topography, which analyze() needs, for
+        # more than 100 atoms.
+        lines.append(" ".join(["LEWIS", "LET", "GEO-OK", "LARGE"] + extra_keywords))
         lines.append(system.name)
         lines.append(configuration.name)
 
@@ -276,42 +275,9 @@ class LewisStructure(mopac_step.MOPACBase):
             lines_aux = fd.read().splitlines()
         data = self.parse_aux(lines_aux[2:-1])
 
-        # Add main citation for MOPAC
-        if "MOPAC_VERSION" in data:
-            # like MOPAC2016.20.191M
-            if data["MOPAC_VERSION"][0:5] == "MOPAC":
-                release, version = data["MOPAC_VERSION"].split(".", maxsplit=1)
-                t = datetime.datetime.strptime(version[0:-1], "%y.%j")
-                year = t.year
-                month = t.month
-                template = string.Template(self._bibliography["Stewart_2016"])
-                month = calendar.month_abbr[int(month)].lower()
-                citation = template.substitute(
-                    month=month, version=version, year=year, release=release
-                )
-                self.references.cite(
-                    raw=citation,
-                    alias="mopac",
-                    module="mopac_step",
-                    level=1,
-                    note="The principle MOPAC citation.",
-                )
-            else:
-                self.references.cite(
-                    raw=self._bibliography["stewart_james_j_p_2022_6811510"],
-                    alias="mopac",
-                    module="mopac_step",
-                    level=1,
-                    note="The principle MOPAC citation.",
-                )
-        else:
-            self.references.cite(
-                raw=self._bibliography["stewart_james_j_p_2022_6811510"],
-                alias="mopac",
-                module="mopac_step",
-                level=1,
-                note="The principle MOPAC citation.",
-            )
+        # Add the citations for MOPAC
+        version = data.get("MOPAC_VERSION")
+        self.cite_mopac(version)
 
         # Get the output file
         filename = "mopac.out"
@@ -338,6 +304,7 @@ class LewisStructure(mopac_step.MOPACBase):
         bonds = data["bonds"] = {"i": [], "j": [], "bondorder": []}
         lone_pairs = data["lone pairs"] = [0] * n_atoms
         have_lewis_structure = False
+        have_topography = False
         charge_error = False
         for line in lines:
             line = line.strip()
@@ -373,6 +340,7 @@ class LewisStructure(mopac_step.MOPACBase):
             if "SUM OF NEGATIVE CHARGES" in line:
                 sum_negative_charges = int(line.split()[4])
             if "TOPOGRAPHY OF SYSTEM" in line:
+                have_topography = True
                 next(lines)
                 next(lines)
                 for line in lines:
@@ -391,8 +359,11 @@ class LewisStructure(mopac_step.MOPACBase):
 
             if line == "Lewis Structure":
                 have_lewis_structure = True
-                next(lines)
-                next(lines)
+                # Skip to the column headings. With LARGE there is a title before
+                # them, and a table of the unoccupied orbitals after this one.
+                for line in lines:
+                    if line.split()[0:1] == ["LMO"]:
+                        break
                 tmp_bonds = {}
                 for line in lines:
                     if line.strip() == "":
@@ -566,7 +537,15 @@ class LewisStructure(mopac_step.MOPACBase):
                 bondorders = [1] * len(pairs)
                 source = "simple connectivity structure"
 
-            if pairs is None:
+            if pairs is None and have_lewis_structure and not have_topography:
+                message = (
+                    "MOPAC's output has a Lewis structure but not the connectivity to "
+                    "check it against, so the bonds in the configuration were not "
+                    "changed."
+                )
+                self.logger.warning(message)
+                text += "\nWarning: " + message + "\n"
+            elif pairs is None:
                 # e.g. Li2, which MOPAC treats as two ions
                 text += "\nMOPAC gave neither a Lewis structure nor the connectivity, "
                 text += "so the bonds in the configuration were not changed.\n"
@@ -603,5 +582,7 @@ class LewisStructure(mopac_step.MOPACBase):
         if "CPU_TIME" in data:
             t_total = data["CPU_TIME"]
             text += f"\nThe Lewis structure took a total of {t_total:.2f} s.\n"
+        if version is not None:
+            text += f"\nThe calculation used MOPAC version {version}.\n"
 
         printer.normal(textwrap.indent(text, 4 * " "))

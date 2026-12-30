@@ -2,9 +2,7 @@
 
 """Setup and run MOPAC"""
 
-import calendar
 import configparser
-from datetime import datetime
 import importlib
 import logging
 import os
@@ -13,7 +11,6 @@ from pathlib import Path
 import pprint
 import re
 import shutil
-import string
 
 
 import molsystem
@@ -874,36 +871,15 @@ class MOPAC(mopac_step.MOPACBase):
 
         self._check_mopac_results(aux_data, n_calculations, lines)
 
-        for data in aux_data:
-            # Add main citation for MOPAC
-            if "MOPAC_VERSION" in data:
-                # like MOPAC2016.20.191M
-                release, version = data["MOPAC_VERSION"].split(".", maxsplit=1)
-                try:
-                    t = datetime.strptime(version[0:-1], "%y.%j")
-                    year = t.year
-                    month = t.month
-                    template = string.Template(self._bibliography["Stewart_2016"])
-                    month = calendar.month_abbr[int(month)].lower()
-                    citation = template.substitute(
-                        month=month, version=version, year=year, release=release
-                    )
-                    self.references.cite(
-                        raw=citation,
-                        alias="mopac",
-                        module="mopac_step",
-                        level=1,
-                        note="The principle MOPAC citation.",
-                    )
-                except Exception:
-                    self.references.cite(
-                        raw=self._bibliography["stewart_james_j_p_2022_6811510"],
-                        alias="mopac",
-                        module="mopac_step",
-                        level=1,
-                        note="The principle MOPAC citation.",
-                    )
-                break
+        # The version of MOPAC, for the citations and the output
+        version = next(
+            (d["MOPAC_VERSION"] for d in aux_data if "MOPAC_VERSION" in d), None
+        )
+        self.cite_mopac(version)
+        if version is not None:
+            text = f"The calculations used MOPAC version {version}."
+            printer.normal(str(__(text, indent=self.indent + 4 * " ")))
+            printer.normal("")
 
         # Loop through our subnodes. Get the first real node
         node = self.subflowchart.get_node("1").next()
@@ -935,4 +911,4 @@ class MOPAC(mopac_step.MOPACBase):
 
         if n_node > 1 and "CPU_TIME" in aux_data[-1]:
             text = f"MOPAC took a total of {t_total:.2f} s."
-            printer.normal(str(__(text, **data, indent=self.indent)))
+            printer.normal(str(__(text, indent=self.indent)))

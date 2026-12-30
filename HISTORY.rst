@@ -2,6 +2,20 @@
 History
 =======
 
+2026.12.29 -- MOPAC 23.3.0
+    * The conda environment that SEAMM installs for MOPAC now needs MOPAC 23.3.0 or later.
+      Some results differ from earlier versions, mainly for periodic systems, and also
+      for PM7 and for hydrogen bonds, so do not mix energies from 23.3 and earlier in one
+      comparison. See https://github.com/openmopac/mopac/releases/tag/v23.3.0.
+    * Bugfix: with MOPAC 23.3.0 the Lewis Structure step lost the connectivity of systems
+      with more than 100 atoms, because MOPAC shortens its output for them, and left the
+      bonds unset without an error. It now asks MOPAC for the full output. The results
+      are the same with MOPAC 23.2 and 23.3.
+    * The output of the MOPAC and Lewis Structure steps gives the version of MOPAC that
+      did the calculation.
+    * MOPAC's release paper (J. Open Source Softw. 2026, 11, 8025) is cited, as MOPAC
+      asks, along with the version used. Before, version 22.0.4 was always cited.
+
 2026.12.22 -- TCP_NODELAY for the MDI engine
     * The MOPAC MDI engine sets TCP_NODELAY on its connection to SEAMM. MDI writes each
       message as a header and then a body, so on Linux every command and its reply
