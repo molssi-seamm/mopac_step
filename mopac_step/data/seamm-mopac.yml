@@ -8,3 +8,5 @@ dependencies:
   - numpy
   - pymdi
   - seamm-util
+  # seamm-util needs pint < 0.26, but its conda-forge package does not say so
+  - pint<0.26
