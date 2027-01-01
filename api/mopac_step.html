@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>mopac_step package &#8212; SEAMM MOPAC Plug-in 2026.12.30 documentation</title>
+    <title>mopac_step package &#8212; SEAMM MOPAC Plug-in 2027.1.1 documentation</title>
   
   
   
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="../_static/documentation_options.js?v=d94cdc18"></script>
+    <script src="../_static/documentation_options.js?v=e01e2b10"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -64,7 +64,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.30" />
+  <meta name="docsearch:version" content="2027.1.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1604,6 +1604,33 @@ data in variables for other stages to access</p>
 </dd></dl>
 
 </section>
+<section id="module-mopac_step.orientation">
+<span id="mopac-step-orientation-module"></span><h2>mopac_step.orientation module<a class="headerlink" href="#module-mopac_step.orientation" title="Link to this heading">#</a></h2>
+<p>Turn MOPAC’s results for a crystal to the orientation of SEAMM’s cell.</p>
+<p>SEAMM keeps the lengths and angles of a cell, so it is always in the standard
+orientation: a along x, and b in the xy plane. MOPAC starts there, but when it optimizes
+the lattice vectors, every component of them can change, and so they turn as well. The
+coordinates, gradients and stress are in MOPAC’s orientation, and do not fit the cell
+until they are turned back.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="mopac_step.orientation.turn_to_cell">
+<span class="sig-prename descclassname"><span class="pre">mopac_step.orientation.</span></span><span class="sig-name descname"><span class="pre">turn_to_cell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/mopac_step/orientation.html#turn_to_cell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#mopac_step.orientation.turn_to_cell" title="Link to this definition">#</a></dt>
+<dd><p>Turn the results in place to the standard orientation of the final cell.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – The data from the AUX file. The final coordinates (<code class="docutils literal notranslate"><span class="pre">ATOM_X_OPT</span></code>, or the last
+of <code class="docutils literal notranslate"><span class="pre">ATOM_X_UPDATED</span></code>), lattice vectors, gradients and stress are changed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The 3x3 rotation for row vectors, the identity if there is no cell.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-mopac_step.resolver">
 <span id="mopac-step-resolver-module"></span><h2>mopac_step.resolver module<a class="headerlink" href="#module-mopac_step.resolver" title="Link to this heading">#</a></h2>
 <p>Resolve MOPAC on the machine that runs it (seamm_exec’s resolver hook).</p>
@@ -2154,6 +2181,10 @@ then add the extra widgets for controlling optimization</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#mopac_step.optimization_step.OptimizationStep.my_description"><code class="docutils literal notranslate"><span class="pre">OptimizationStep.my_description</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-mopac_step.orientation">mopac_step.orientation module</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mopac_step.orientation.turn_to_cell"><code class="docutils literal notranslate"><span class="pre">turn_to_cell()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-mopac_step.resolver">mopac_step.resolver module</a><ul class="pst-show_toc_level nav section-nav flex-column">

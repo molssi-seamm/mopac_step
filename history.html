@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>History &#8212; SEAMM MOPAC Plug-in 2026.12.30 documentation</title>
+    <title>History &#8212; SEAMM MOPAC Plug-in 2027.1.1 documentation</title>
   
   
   
@@ -48,7 +48,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-PQXXTJ2');</script>
 <!-- End Google Tag Manager -->
 
-    <script src="_static/documentation_options.js?v=d94cdc18"></script>
+    <script src="_static/documentation_options.js?v=e01e2b10"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,7 +63,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.30" />
+  <meta name="docsearch:version" content="2027.1.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -507,6 +507,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section id="history">
 <h1>History<a class="headerlink" href="#history" title="Link to this heading">#</a></h1>
 <dl class="simple">
+<dt>2027.1.1 – Bugfix: crystals were distorted when optimizing the cell</dt><dd><ul class="simple">
+<li><p>When MOPAC optimizes the cell of a crystal, as it does by default, it can turn the
+cell as well as change its shape. SEAMM keeps cells in a standard orientation, but
+stored the atoms as MOPAC left them, so that they did not fit the cell: molecules
+on the edges of the cell were too close together or even cut in two. How wrong the
+structure was depends on how far the cell turned, which is largest when the
+starting structure is far from the optimized one. The atoms are now turned with
+the cell, and so are the gradients and stress.</p></li>
+<li><p>The energies, lengths and angles of the cell, volumes and densities were correct, as
+were optimizations of molecules, and of crystals with the cell or its angles fixed.</p></li>
+</ul>
+</dd>
 <dt>2026.12.30 – Bugfix: the MDI engine’s version of MOPAC, and pint 0.26</dt><dd><ul class="simple">
 <li><p>Steps that drive MOPAC over MDI, such as LAMMPS, started its engine with a Python
 found beforehand by the name of the conda environment. On a cluster that unpacks

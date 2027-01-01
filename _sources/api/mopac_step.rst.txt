@@ -172,6 +172,14 @@ mopac\_step.optimization\_step module
    :show-inheritance:
    :undoc-members:
 
+mopac\_step.orientation module
+------------------------------
+
+.. automodule:: mopac_step.orientation
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 mopac\_step.resolver module
 ---------------------------
 
