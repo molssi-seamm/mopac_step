@@ -11,6 +11,7 @@ import numpy as np
 from tabulate import tabulate
 
 import mopac_step
+from .orientation import turn_to_cell
 from molsystem import RMSD
 import seamm
 import seamm_util.printing as printing
@@ -264,6 +265,12 @@ class Optimization(mopac_step.Energy):
 
         # Get the data.
         data = data_sections[0]
+
+        # If the cell was optimized it may have turned: turn everything back with it
+        if initial_configuration.periodicity == 3:
+            self._rotation = turn_to_cell(data)
+        else:
+            self._rotation = None
 
         # If the optimizer used was the default, put in the correct citations
 

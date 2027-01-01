@@ -2,6 +2,17 @@
 History
 =======
 
+2027.1.1 -- Bugfix: crystals were distorted when optimizing the cell
+    * When MOPAC optimizes the cell of a crystal, as it does by default, it can turn the
+      cell as well as change its shape. SEAMM keeps cells in a standard orientation, but
+      stored the atoms as MOPAC left them, so that they did not fit the cell: molecules
+      on the edges of the cell were too close together or even cut in two. How wrong the
+      structure was depends on how far the cell turned, which is largest when the
+      starting structure is far from the optimized one. The atoms are now turned with
+      the cell, and so are the gradients and stress.
+    * The energies, lengths and angles of the cell, volumes and densities were correct, as
+      were optimizations of molecules, and of crystals with the cell or its angles fixed.
+
 2026.12.30 -- Bugfix: the MDI engine's version of MOPAC, and pint 0.26
     * Steps that drive MOPAC over MDI, such as LAMMPS, started its engine with a Python
       found beforehand by the name of the conda environment. On a cluster that unpacks

@@ -57,6 +57,7 @@ class Energy(seamm.Node):
         self._model = None
         self._metadata = mopac_step.metadata
         self._use_mozyme = None
+        self._rotation = None  # From MOPAC's orientation to that of the cell
         self.parameters = mopac_step.EnergyParameters()
         self.description = "A single point energy calculation"
 
@@ -1228,6 +1229,9 @@ class Energy(seamm.Node):
                         # Remove any translation
                         delta = np.average(tmp, axis=0)
                         tmp -= delta
+                        if self._rotation is not None:
+                            # These are from the output file, so in its orientation
+                            tmp = tmp @ self._rotation
                         data["gradients"] = tmp.tolist()
 
         # Handle the force constant matrix (Hessian) if it exists
